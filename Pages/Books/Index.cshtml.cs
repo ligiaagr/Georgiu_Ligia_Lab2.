@@ -20,28 +20,58 @@ namespace Georgiu_Ligia_Lab2.Pages.Books
             _context = context;
         }
 
-        public IList<Book> Book { get;set; } = default!;
+        public IList<Book> Book { get; set; } = default!;
+        public BookData BookD { get; set; }
+        public int BookID { get; set; }
+        public int CategoryID { get; set; }
 
-        public async Task OnGetAsync(int? filterAuthorID)
+ 
+        public async Task OnGetAsync(int? id, int? categoryID, int? filterAuthorID)
         {
-            Book = await _context.Book
-            .Include(b=>b.Publisher)
-            .ToListAsync();
+           
+            ViewData["AuthorID"] = new SelectList(
+                _context.Author
+                    .Select(a => new { a.ID, FullName = a.LastName + ", " + a.FirstName })
+                    .ToList(),
+                "ID",
+                "FullName");
 
-            ViewData["AuthorID"] = new SelectList(_context.Author
-                .Select(a => new { a.ID, FullName = a.LastName + ", " + a.FirstName })
-                .ToList(), "ID", "FullName");
+            
+            BookD = new BookData();
 
-            var query = _context.Book.Include(b => b.Publisher).Include(b => b.Author).AsQueryable();
+        
+            var query = _context.Book
+                .Include(b => b.Author)
+                .Include(b => b.Publisher)
+                .Include(b => b.BookCategories)
+                    .ThenInclude(bc => bc.Category)
+                .AsNoTracking()
+                .AsQueryable();
 
+        
             if (filterAuthorID.HasValue)
             {
                 query = query.Where(b => b.AuthorID == filterAuthorID.Value);
             }
 
-            Book = await query.ToListAsync();
-        
-    }
+       
+            BookD.Books = await query
+                .OrderBy(b => b.Title)
+                .ToListAsync();
+
      
+            if (id != null)
+            {
+                BookID = id.Value;
+                Book book = BookD.Books
+                    .Where(i => i.ID == id.Value)
+                    .SingleOrDefault();
+
+                if (book != null)
+                {
+                    BookD.Categories = book.BookCategories.Select(s => s.Category);
+                }
+            }
+        }
     }
 }
