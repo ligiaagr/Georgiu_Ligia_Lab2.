@@ -12,8 +12,17 @@ namespace Georgiu_Ligia_Lab2.Models
 
         [Display(Name = "Last Name")]
         public string LastName { get; set; }
+        [Display(Name = "Full Name")]
+        public string FullName
+        {
+            get
+            {
+                return FirstName + " " + LastName;
+            }
+        }
 
         // navigation property
+
         public ICollection<Book>? Books { get; set; }
     }
 }
