@@ -1,0 +1,28 @@
+﻿@page
+@model Georgiu_Ligia_Lab2.Pages.Borrowings.DetailsModel
+
+@{
+    ViewData["Title"] = "Borrowing Details";
+}
+
+<h1>Borrowing Details</h1>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-2">Member</dt>
+    <dd class="col-sm-10">@Model.Borrowing.Member.FullName</dd>
+
+    <dt class="col-sm-2">Book</dt>
+    <dd class="col-sm-10">@Model.Borrowing.Book.Title</dd>
+
+    <dt class="col-sm-2">Author</dt>
+    <dd class="col-sm-10">@Model.Borrowing.Book.Author.FullName</dd>
+
+    <dt class="col-sm-2">Return Date</dt>
+    <dd class="col-sm-10">@Model.Borrowing.ReturnDate.ToShortDateString()</dd>
+</dl>
+
+<div>
+    <a asp-page="./Edit" asp-route-id="@Model.Borrowing.ID" class="btn btn-primary">Edit</a>
+    <a asp-page="./Index" class="btn btn-secondary">Back to List</a>
+</div>
